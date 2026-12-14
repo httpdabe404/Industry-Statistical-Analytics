@@ -1,0 +1,86 @@
+---
+title: 'Online Retail Executive Analytics Dashboard'
+output: flexdashboard::flex_dashboard
+orientation: rows
+vertical_layout: fill
+---
+
+```{r setup, include=FALSE}
+library(flexdashboard)
+library(ggplot2)
+library(dplyr)
+
+retail_clean <- read.csv('05_Cleaned_Dataset.csv')
+retail_clean$InvoiceDate <- as.POSIXct(retail_clean$InvoiceDate)
+
+sales_data <- retail_clean %>%
+  filter(IsCancelled == 0, Quantity > 0, UnitPrice > 0)
+
+dashboard_revenue <- sum(sales_data$Revenue)
+dashboard_transactions <- n_distinct(sales_data$InvoiceNo)
+dashboard_products <- n_distinct(sales_data$StockCode)
+
+monthly_sales <- sales_data %>%
+  mutate(Month = format(InvoiceDate, '%Y-%m')) %>%
+  group_by(Month) %>%
+  summarise(Revenue = sum(Revenue), .groups='drop')
+
+top_products <- sales_data %>%
+  group_by(Description) %>%
+  summarise(Total_Quantity = sum(Quantity), .groups='drop') %>%
+  arrange(desc(Total_Quantity)) %>%
+  slice_head(n=10)
+
+weekly_sales <- sales_data %>%
+  mutate(Week = as.Date(cut(InvoiceDate, 'week', start.on.monday=TRUE))) %>%
+  group_by(Week) %>%
+  summarise(Revenue = sum(Revenue), .groups='drop') %>%
+  arrange(Week)
+
+weekly_ts <- ts(weekly_sales$Revenue, frequency=52)
+weekly_model <- forecast::auto.arima(weekly_ts)
+weekly_forecast <- forecast::forecast(weekly_model, h=8)
+```
+
+Row
+-------------------------------------
+
+### Total Revenue
+
+```{r}
+valueBox(format(round(dashboard_revenue, 2), big.mark=','), icon='fa-money-bill', color='success')
+```
+
+### Total Transactions
+
+```{r}
+valueBox(format(dashboard_transactions, big.mark=','), icon='fa-shopping-cart', color='info')
+```
+
+### Unique Products
+
+```{r}
+valueBox(format(dashboard_products, big.mark=','), icon='fa-box', color='warning')
+```
+
+Row
+-------------------------------------
+
+### Monthly Revenue
+
+```{r}
+ggplot(monthly_sales, aes(x=Month, y=Revenue, group=1)) + geom_line() + geom_point() + theme_minimal()
+```
+
+### Top 10 Best-Selling Products
+
+```{r}
+ggplot(top_products, aes(x=reorder(Description, Total_Quantity), y=Total_Quantity)) + geom_col() + coord_flip() + theme_minimal()
+```
+
+### 8-Week Revenue Forecast
+
+```{r}
+forecast_data <- data.frame(Week=1:8, Revenue=as.numeric(weekly_forecast$mean))
+ggplot(forecast_data, aes(x=Week, y=Revenue)) + geom_line() + geom_point() + theme_minimal()
+```

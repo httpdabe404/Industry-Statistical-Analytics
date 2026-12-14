@@ -1,0 +1,200 @@
+---
+title: 'Industry Statistical Analytics & Predictive Intelligence System'
+author: 'Quiambao , Francisco , Abayon , Dizon , Nunez '
+output: html_document
+---
+
+# 1. Introduction
+
+This project analyzes the UCI Online Retail dataset using R. It applies statistical analysis and predictive modeling to understand retail sales patterns and generate useful business insights.
+
+# 2. Project Objectives
+
+- Clean and prepare retail transaction data.
+- Explore sales, products, and customer purchasing patterns.
+- Apply descriptive and inferential statistical methods.
+- Build regression and classification models.
+- Analyze and forecast retail revenue over time.
+
+# 3. Dataset Description
+
+The dataset contains online retail transactions, including invoice numbers, product codes, descriptions, quantities, invoice dates, unit prices, customer IDs, and countries.
+
+# 4. Data Cleaning and Preparation
+
+The original dataset contained 541,909 records.
+
+The following cleaning procedures were performed:
+
+- Removed 5,268 duplicate records.
+- Converted invoice, stock code, description, and customer ID columns to appropriate data types.
+- Checked missing values in important transaction fields.
+- Created an IsCancelled variable to identify cancelled invoices.
+- Created a Revenue variable using Quantity multiplied by UnitPrice.
+
+Transactions with cancelled invoices, nonpositive quantities, and nonpositive unit prices were excluded from the sales analysis. These records were retained in the cleaned dataset.
+
+The cleaned dataset was saved as 05_Cleaned_Dataset.csv.
+
+# 5. Exploratory Data Analysis (EDA)
+
+The sales analysis excluded cancelled transactions and records with nonpositive quantities or unit prices.
+
+## 5.1 Overall Sales Performance
+
+- Total Revenue: 10,642,111
+- Total Transactions: 19,960
+- Unique Products: 3,922
+
+## 5.2 Monthly Revenue
+
+Monthly revenue generally increased toward November 2011. December 2011 showed lower revenue, but this month contains only partial-month data.
+
+## 5.3 Product Performance
+
+The top 10 best-selling products were identified based on total quantity sold. PAPER CRAFT, LITTLE BIRD appeared among the highest-selling products.
+
+## 5.4 Country Performance
+
+The United Kingdom generated the largest share of revenue among the countries in the dataset.
+
+## 5.5 Transaction Revenue Distribution
+
+Invoice revenue was right-skewed. The mean transaction revenue was 533.17, while the median was 303.30. This indicates that a smaller number of high-value transactions increased the average.
+
+# 6. Inferential Statistical Analysis
+
+A Kruskal-Wallis test was conducted to determine whether transaction revenue differed across days of the week.
+
+## 6.1 Kruskal-Wallis Test
+
+- Chi-squared statistic: 55.754
+- Degrees of freedom: 5
+- P-value: 9.131e-11
+
+The p-value is below 0.05. Therefore, there is sufficient statistical evidence that transaction revenue distributions differ across at least some days of the week.
+
+## 6.2 Pairwise Wilcoxon Test
+
+Pairwise Wilcoxon tests with Bonferroni adjustment were conducted to identify which day pairs differed.
+
+Several day pairs showed statistically significant differences after adjustment. These results suggest that transaction revenue patterns are not the same across all days.
+
+# 7. Linear Regression Analysis
+
+A multiple linear regression model was developed to examine the relationship between invoice revenue and transaction characteristics.
+
+The dependent variable was Total_Revenue. The independent variables were Total_Quantity, Unique_Products, Avg_UnitPrice, and Day.
+
+## 7.1 Model Performance
+
+- Training R-squared: 0.7347
+- Adjusted R-squared: 0.7346
+- Test R-squared: 0.7923
+- Root Mean Squared Error (RMSE): 1,396.797
+- Mean Absolute Error (MAE): 238.3999
+
+## 7.2 Interpretation
+
+The training model explained approximately 73.47% of the variation in invoice revenue. The test R-squared was approximately 79.23%.
+
+The results indicate that transaction quantity, number of unique products, average unit price, and day of the week are associated with invoice revenue.
+
+However, revenue is calculated using quantity multiplied by unit price. Therefore, some predictors are mathematically related to the target variable. This limitation should be considered when interpreting the model as a predictive system.
+
+# 8. Logistic Regression Analysis
+
+A logistic regression model was developed to classify transactions as high-value or not high-value.
+
+The classification target was based on whether Total_Revenue was above the median revenue of the training dataset.
+
+## 8.1 Model Evaluation
+
+- Accuracy: 82.31%
+- Precision: 82.75%
+- Recall: 80.36%
+- F1-score: 81.54%
+
+## 8.2 Interpretation
+
+The model achieved an accuracy of 82.31%, meaning it correctly classified approximately 82 out of every 100 transactions in the test dataset.
+
+Precision was 82.75%, while recall was 80.36%. The F1-score of 81.54% indicates a balance between precision and recall.
+
+The model produced a warning that fitted probabilities numerically 0 or 1 occurred. This may indicate very strong prediction or separation in the data and should be considered when interpreting the results.
+
+The target is derived from transaction revenue, and the predictors are related to revenue. Therefore, the classification results should not be interpreted as proof of independent customer behavior.
+
+# 9. ANCOVA (Analysis of Covariance)
+
+ANCOVA was conducted to examine whether the day of the week was associated with transaction revenue while controlling for total quantity.
+
+## 9.1 Results
+
+- Total Quantity: F = 70512.47, p < 0.001
+- Day: F = 7.075, p = 1.282e-06
+- Model R-squared: 0.7795
+
+The results indicate that Total Quantity and Day have statistically significant relationships with Total Revenue.
+
+## 9.2 Interaction Analysis
+
+An additional model included the interaction between Total Quantity and Day.
+
+- F-statistic: 1211.846
+- Degrees of freedom: 5
+- P-value: less than 0.001
+
+The significant interaction suggests that the relationship between quantity and revenue differs across days. Therefore, the equal-slopes assumption of the standard ANCOVA model is not supported, and the interaction should be considered when interpreting the findings.
+
+Revenue is also mathematically related to quantity and unit price, which is an important limitation of this analysis.
+
+# 10. Time-Series Analysis and Forecasting
+
+Time-series analysis was conducted to examine historical retail revenue and generate future revenue forecasts.
+
+## 10.1 Monthly Revenue Forecast
+
+An ARIMA(0,1,0) model was selected for the monthly revenue data.
+
+- Number of monthly observations: 13
+- RMSE: 296,771.30
+- MAE: 200,620.10
+- MAPE: 26.91%
+
+The model generated forecasts for January to March 2012, with a point forecast of approximately 637,790 per month.
+
+## 10.2 Weekly Revenue Forecast
+
+An ARIMA(3,1,0) model with drift was selected for the weekly revenue data.
+
+- RMSE: 51,506.77
+- MAE: 38,089.67
+- MAPE: 20.68%
+
+The model generated an eight-week revenue forecast. The predicted values ranged from approximately 371,338 to 460,975.
+
+## 10.3 Interpretation and Limitations
+
+The weekly model provides a baseline forecast of short-term revenue patterns. The monthly dataset contains only 13 observations, which is insufficient for reliable estimation of annual seasonality.
+
+The monthly and weekly error values should not be directly compared because they represent different time intervals.
+
+# 11. Conclusion and Recommendations
+
+## 11.1 Conclusion
+
+The project analyzed the UCI Online Retail dataset using R statistical techniques. The analysis identified sales patterns, product performance, and differences in transaction revenue across days.
+
+Linear and logistic regression models were developed to analyze and classify transaction revenue. ANCOVA examined the relationship between quantity, day, and revenue. ARIMA models were also used to generate monthly and weekly revenue forecasts.
+
+Overall, the results demonstrate how statistical analysis and predictive modeling can support retail business decisions.
+
+## 11.2 Recommendations
+
+- Monitor monthly and weekly revenue trends to support sales planning.
+- Focus on popular products when planning inventory.
+- Consider differences in transaction revenue across days when planning promotions.
+- Use predictive models as decision-support tools, not guaranteed forecasts.
+- Collect more historical data to improve time-series forecasting.
+- Further evaluate regression models to address the mathematical relationship between revenue and its predictors.
